@@ -111,6 +111,8 @@ export class Swimmer {
     /** ひれと体の動き。描画側がシェーダーに渡す。 */
     this.anim = { tailPhase: rng() * 10, tailAmp: 0, finPhase: rng() * 10, finAmp: 0, bend: 0, effort: 0 };
     this.pendingDart = -1;
+    /** pursue で決めた行き先。null のあいだは自分で行き先を選ぶ。 */
+    this.pursuit = null;
     this.age = 0;
     this.prevHeading = this.heading.clone();
   }
@@ -125,6 +127,29 @@ export class Swimmer {
     if (this.pendingDart >= 0 && this.pendingDart <= delay) return;
     this.pendingDart = delay;
     this.startleAway = away ? away.clone() : null;
+  }
+
+  /**
+   * point に向かってまっすぐ泳がせる。追いかけっこの鬼や、プレイヤーが操る魚に使う。
+   * 毎フレーム呼んで行き先を更新してよい。null を渡すと、自分で行き先を選ぶ泳ぎに戻る。
+   * 向かっているあいだは、驚きや群れより行き先を優先する。壁・岩・仲間はそのままよける。
+   * @param {THREE.Vector3|null} point
+   * @param {{ speed?: number, sharp?: boolean }} [o]
+   *   speed はふだんの速さに対する倍率。sharp なら急旋回の速さで曲がる。
+   */
+  pursue(point, { speed = 1, sharp = false } = {}) {
+    if (!point) {
+      if (this.pursuit) {
+        this.pursuit = null;
+        this.timer = 0;
+      }
+      return this;
+    }
+    this.pursuit ??= { point: new THREE.Vector3(), speed: 1, sharp: false };
+    this.pursuit.point.copy(point);
+    this.pursuit.speed = speed;
+    this.pursuit.sharp = sharp;
+    return this;
   }
 
   /** つぎの行動を選ぶ。 */
@@ -200,20 +225,27 @@ export class Swimmer {
     this.age += dt;
 
     // 行動の切り替え
-    if (this.pendingDart >= 0) {
-      this.pendingDart -= dt;
-      if (this.pendingDart < 0) this.enter('dart', ctx, this.startleAway);
+    const chase = this.pursuit;
+    if (chase) {
+      this.state = 'cruise';
+      this.pendingDart = -1;
+      this.target.copy(chase.point);
+    } else {
+      if (this.pendingDart >= 0) {
+        this.pendingDart -= dt;
+        if (this.pendingDart < 0) this.enter('dart', ctx, this.startleAway);
+      }
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        if (this.state === 'dart' || this.state === 'turn') this.enter('cruise', ctx);
+        else this.chooseState(ctx);
+      }
+      if (this.state === 'cruise' && this.position.distanceTo(this.target) < this.size * 1.5) this.chooseState(ctx);
     }
-    this.timer -= dt;
-    if (this.timer <= 0) {
-      if (this.state === 'dart' || this.state === 'turn') this.enter('cruise', ctx);
-      else this.chooseState(ctx);
-    }
-    if (this.state === 'cruise' && this.position.distanceTo(this.target) < this.size * 1.5) this.chooseState(ctx);
 
     // 行きたい向き
     const want = _a.set(0, 0, 0);
-    const flockPos = ctx.flock?.(this);
+    const flockPos = chase ? null : ctx.flock?.(this);
     const to = _b.copy(flockPos && this.state !== 'dart' ? flockPos : this.target).sub(this.position);
     const dist = to.length();
     if (this.state === 'hover') {
@@ -223,14 +255,14 @@ export class Swimmer {
     } else if (dist > 1e-6) {
       want.addScaledVector(to, 1 / dist);
     }
-    const alignDir = ctx.align?.(this);
+    const alignDir = chase ? null : ctx.align?.(this);
     if (alignDir && this.state !== 'dart') want.addScaledVector(alignDir, 0.8);
 
     let urgency = 0;
     urgency = Math.max(urgency, this.avoidNeighbors(want, ctx));
     urgency = Math.max(urgency, this.avoidBounds(want, ctx));
     urgency = Math.max(urgency, this.avoidObstacles(want, ctx));
-    this.fleeThreats(ctx);
+    if (!chase) this.fleeThreats(ctx);
 
     if (want.lengthSq() < 1e-8) want.copy(this.heading);
     want.normalize();
@@ -245,11 +277,12 @@ export class Swimmer {
     if (this.state === 'hover') this.desiredSpeed = p.hover * this.size;
     else if (this.state === 'dart') this.desiredSpeed = cruise * p.dart * (this.timer > 0.15 ? 1 : 0.3);
     else if (this.state === 'turn') this.desiredSpeed = cruise * 0.8;
+    else if (chase) this.desiredSpeed = cruise * chase.speed;
     else this.desiredSpeed = cruise * pace * THREE.MathUtils.clamp(dist / (this.size * 3), 0.35, 1);
     this.desiredSpeed *= 1 + urgency * 0.3;
 
     // 向きを変える。曲がれる角度には上限がある。
-    const sharp = this.state === 'dart' || this.state === 'turn' || urgency > 0.6;
+    const sharp = this.state === 'dart' || this.state === 'turn' || urgency > 0.6 || !!chase?.sharp;
     const rate = (sharp ? p.sharpTurnRate : p.turnRate) * (this.state === 'hover' ? 0.6 : 1);
     this.prevHeading.copy(this.heading);
     const ang = this.heading.angleTo(want);

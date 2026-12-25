@@ -97,3 +97,23 @@ test('天敵が近づくと逃げる', () => {
   simulate([s], ctx, 0.6);
   assert.ok(s.position.distanceTo(threat.position) > 0.3);
 });
+
+test('pursue: 決めた点へ向かい、驚いても寄り道せず、やめると自分で泳ぎだす', () => {
+  const r = rng(11);
+  const ctx = { bounds: box(), threats: [{ position: new THREE.Vector3(1.2, 1, 0), radius: 0.8 }] };
+  const s = new Swimmer({ position: new THREE.Vector3(-1.5, 1, 0), size: 0.2, rng: r, profile: LABRIFORM });
+  const goal = new THREE.Vector3(1.5, 1, 0);
+  let closest = Infinity;
+  s.pursue(goal, { speed: 2 });
+  simulate([s], ctx, 8, () => {
+    s.pursue(goal, { speed: 2 });
+    closest = Math.min(closest, s.position.distanceTo(goal));
+    assert.equal(s.state, 'cruise');
+  });
+  assert.ok(closest < 0.3, `行き先に届かない: ${closest}`);
+  s.pursue(null);
+  assert.equal(s.pursuit, null);
+  const before = s.target.clone();
+  simulate([s], ctx, 2);
+  assert.ok(!s.target.equals(before), '自分で行き先を選んでいない');
+});
