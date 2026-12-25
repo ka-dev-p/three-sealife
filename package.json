@@ -9,10 +9,29 @@
     ".": "./src/index.js",
     "./motion": "./src/motion/index.js"
   },
-  "files": ["src", "README.md", "LICENSE"],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "sideEffects": false,
   "license": "MIT",
-  "keywords": ["three", "threejs", "fish", "boids", "aquarium", "procedural"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ka-dev-p/three-sealife.git"
+  },
+  "homepage": "https://github.com/ka-dev-p/three-sealife#readme",
+  "bugs": {
+    "url": "https://github.com/ka-dev-p/three-sealife/issues"
+  },
+  "keywords": [
+    "three",
+    "threejs",
+    "fish",
+    "boids",
+    "aquarium",
+    "procedural"
+  ],
   "peerDependencies": {
     "three": ">=0.160.0"
   },
