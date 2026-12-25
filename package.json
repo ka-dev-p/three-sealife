@@ -1,0 +1,27 @@
+{
+  "name": "three-sealife",
+  "version": "0.1.0",
+  "private": true,
+  "description": "three.js で泳ぐ海の生き物。魚、イワシの群れ、マンタ、ミズクラゲの形と泳ぎをコードだけで作る",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./motion": "./src/motion/index.js"
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "license": "MIT",
+  "keywords": ["three", "threejs", "fish", "boids", "aquarium", "procedural"],
+  "peerDependencies": {
+    "three": ">=0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "example": "node examples/build.mjs"
+  }
+}
