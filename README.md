@@ -7,7 +7,7 @@ three.js で泳ぐ海の生き物です。サンゴ礁の魚4種、イワシの�
 
 ## できること
 
-- **魚**（`FishGroup`）: カクレクマノミ、ナンヨウハギ、チョウチョウウオ、デバスズメダイ。種ごとに泳ぎ方が違います。ハギやチョウチョウウオは胸びれで漕ぎ、急ぐときだけ尾を使います。
+- **魚**（`FishGroup`）: カクレクマノミ、ナンヨウハギ、チョウチョウウオ、デバスズメダイ、ツマグロ（サメ）。種ごとに泳ぎ方が違います。ハギやチョウチョウウオは胸びれで漕ぎ、急ぐときだけ尾を使います。ツマグロは尾をゆっくり振って長く滑り、大きな弧を描いて曲がります。
 - **イワシの群れ**（`BaitBall`）: 千匹ほどを一度に描きます。縦長の渦、丸い玉、横に流れる帯のあいだをゆっくり行き来し、ときどき下の魚から順に向きを反転します。マンタなどが近づくと群れに穴があきます。
 - **マンタ**（`Manta`）: 上るときは羽ばたき、下るときは翼を少し上げて滑空します。曲がるときは大きく傾き、ごくたまに宙返りします。
 - **ミズクラゲ**（`JellyField`）: 1匹ずつ脈のリズムが違い、傘を縮めたときだけ傘の向きへ進みます。ときどき休んでゆっくり沈みます。
@@ -74,6 +74,15 @@ myModel.quaternion.copy(fish.quaternion);
 // fish.anim に尾と胸びれの位相・振り幅、曲がるときのしなりが入る
 ```
 
+### 追いかける・操作する
+
+`swimmer.pursue(point, { speed, sharp })` で、決めた点へまっすぐ向かわせられます。毎フレーム呼んで行き先を更新してかまいません。サメに小魚を追わせたり、プレイヤーの入力で魚を泳がせたりするときに使います。向かっているあいだも壁・岩・仲間はよけます。`pursue(null)` で自分で泳ぐ動きに戻ります。
+
+```js
+const shark = new FishGroup({ species: 'blacktipShark', count: 1, length: 1.4, bounds });
+shark.swimmers[0].pursue(player.position, { speed: 1.5 });
+```
+
 ### 新しい魚を足す
 
 `FISH_SPECIES` の1種と同じ形のオブジェクト（体の輪郭 `shape`、模様の GLSL `glsl`、泳ぎ方 `profile`）を `species` に直接渡せます。
@@ -101,7 +110,7 @@ three.js r160 以降。ES モジュールのまま配っているので、Vite �
 
 ## English
 
-Procedural sea creatures for three.js: four reef fish, a bait ball of sardines, manta rays and moon jellies, built entirely in code (no model files). Fish switch between cruising, hovering, darting and sharp turns, glide after bursts, avoid walls, rocks and each other, and pass startles through a shoal. The bait ball morphs between a tornado, a ball and a stream, reverses direction in a wave and opens a hole around predators. Mantas flap when climbing and glide when descending; jellies pulse at their own rhythm and rest. The motion classes (`three-sealife/motion`) can drive your own models.
+Procedural sea creatures for three.js: four reef fish and a blacktip reef shark, a bait ball of sardines, manta rays and moon jellies, built entirely in code (no model files). Fish switch between cruising, hovering, darting and sharp turns, glide after bursts, avoid walls, rocks and each other, and pass startles through a shoal. The bait ball morphs between a tornado, a ball and a stream, reverses direction in a wave and opens a hole around predators. Mantas flap when climbing and glide when descending; jellies pulse at their own rhythm and rest. `Swimmer.pursue()` steers a fish toward a point, for chase games or player control. The motion classes (`three-sealife/motion`) can drive your own models.
 
 ## License
 
