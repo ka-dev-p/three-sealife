@@ -24,6 +24,16 @@ test('FishGroup: 群れで泳ぎ、ほかの群れともぶつからない', () 
   assert.ok(far < 1.5, `群れがばらけすぎ: ${far}`);
 });
 
+test('FishGroup: どの種も作れて、値が壊れない', async () => {
+  const { FISH_SPECIES } = await import('../src/index.js');
+  const bounds = new THREE.Box3(new THREE.Vector3(-2, 0, -1), new THREE.Vector3(2, 2, 1));
+  for (const species of Object.keys(FISH_SPECIES)) {
+    const g = new FishGroup({ species, count: 2, length: 0.3, bounds, seed: 9 });
+    step(g, 3);
+    for (const p of g.positions()) assert.ok(Number.isFinite(p.x + p.y + p.z), species);
+  }
+});
+
 test('FishGroup: 知らない種はエラーにする', () => {
   assert.throws(() => new FishGroup({ species: 'nope', count: 1, length: 1, bounds: new THREE.Box3() }));
 });

@@ -182,4 +182,33 @@ export const FISH_SPECIES = {
         return withEye(col, p, vec2(0.4, 0.015), 0.018, vec3(0.12, 0.12, 0.1));
       }`,
   },
+  pufferfish: {
+    // フグ。丸い体を胸びれでゆっくり運び、尾はほとんど使わない。急ぐときだけ尾をばたつかせる。
+    profile: {
+      style: 'labriform', cruise: 0.6, dart: 2.4, hover: 0.04, turnRate: 2.2, sharpTurnRate: 5, beat: 15, accel: 3, drag: 2.0, bank: 0.2,
+      weights: { cruise: 0.8, hover: 0.9, dart: 0.08, turn: 0.3 },
+      durations: { cruise: [2, 6], hover: [1.5, 4], dart: [0.3, 0.6], turn: [0.5, 0.9] },
+    },
+    shape: {
+      height: [[0, 0.04], [0.08, 0.2], [0.3, 0.33], [0.55, 0.3], [0.8, 0.13], [0.93, 0.06], [1, 0.06]],
+      width: [[0, 0.04], [0.1, 0.2], [0.35, 0.3], [0.65, 0.24], [0.9, 0.06], [1, 0.03]],
+      center: [[0, -0.03], [0.35, 0], [1, 0.02]],
+      caudal: { length: 0.16, spread: 0.11, fork: 0, round: 0.3 },
+      dorsal: { from: 0.72, to: 0.86, height: [[0, 0.02], [0.5, 0.08], [1, 0.02]], sweep: 0.06 },
+      anal: { from: 0.74, to: 0.88, height: [[0, 0.02], [0.5, 0.07], [1, 0.02]], sweep: 0.05 },
+      pectoral: { at: 0.3, size: 0.1 },
+    },
+    glsl: /* glsl */ `
+      vec3 speciesColor(vec3 p, float fin) {
+        // 背は黄土色に黒い点、腹は白。
+        vec3 back = vec3(0.86, 0.68, 0.32);
+        vec3 col = mix(vec3(0.97, 0.95, 0.9), back, smoothstep(-0.12, 0.02, p.y));
+        vec2 g = vec2(p.z * 22.0, p.y * 22.0 + p.x * 9.0);
+        vec2 c = fract(g) - 0.5;
+        float spot = smoothstep(0.2, 0.12, length(c)) * smoothstep(-0.06, 0.06, p.y);
+        col = mix(col, vec3(0.12, 0.09, 0.05), spot * 0.85);
+        if (fin > 0.5) col = mix(back, vec3(0.9, 0.8, 0.55), vFinT);
+        return withEye(col, p, vec2(0.33, 0.09), 0.06, vec3(0.35, 0.75, 0.6));
+      }`,
+  },
 };

@@ -7,7 +7,7 @@ three.js で泳ぐ海の生き物です。サンゴ礁の魚4種、イワシの�
 
 ## できること
 
-- **魚**（`FishGroup`）: カクレクマノミ、ナンヨウハギ、チョウチョウウオ、デバスズメダイ、ツマグロ（サメ）。種ごとに泳ぎ方が違います。ハギやチョウチョウウオは胸びれで漕ぎ、急ぐときだけ尾を使います。ツマグロは尾をゆっくり振って長く滑り、大きな弧を描いて曲がります。
+- **魚**（`FishGroup`）: カクレクマノミ、ナンヨウハギ、チョウチョウウオ、デバスズメダイ、ツマグロ（サメ）、フグ。種ごとに泳ぎ方が違います。ハギやチョウチョウウオは胸びれで漕ぎ、急ぐときだけ尾を使います。ツマグロは尾をゆっくり振って長く滑り、大きな弧を描いて曲がります。
 - **イワシの群れ**（`BaitBall`）: 千匹ほどを一度に描きます。縦長の渦、丸い玉、横に流れる帯のあいだをゆっくり行き来し、ときどき下の魚から順に向きを反転します。マンタなどが近づくと群れに穴があきます。
 - **マンタ**（`Manta`）: 上るときは羽ばたき、下るときは翼を少し上げて滑空します。曲がるときは大きく傾き、ごくたまに宙返りします。
 - **ミズクラゲ**（`JellyField`）: 1匹ずつ脈のリズムが違い、傘を縮めたときだけ傘の向きへ進みます。ときどき休んでゆっくり沈みます。
@@ -110,7 +110,7 @@ three.js r160 以降。ES モジュールのまま配っているので、Vite �
 
 ## English
 
-Procedural sea creatures for three.js: four reef fish and a blacktip reef shark, a bait ball of sardines, manta rays and moon jellies, built entirely in code (no model files). Fish switch between cruising, hovering, darting and sharp turns, glide after bursts, avoid walls, rocks and each other, and pass startles through a shoal. The bait ball morphs between a tornado, a ball and a stream, reverses direction in a wave and opens a hole around predators. Mantas flap when climbing and glide when descending; jellies pulse at their own rhythm and rest. `Swimmer.pursue()` steers a fish toward a point, for chase games or player control. The motion classes (`three-sealife/motion`) can drive your own models.
+Procedural sea creatures for three.js: five reef fish and a blacktip reef shark, a bait ball of sardines, manta rays and moon jellies, built entirely in code (no model files). Fish switch between cruising, hovering, darting and sharp turns, glide after bursts, avoid walls, rocks and each other, and pass startles through a shoal. The bait ball morphs between a tornado, a ball and a stream, reverses direction in a wave and opens a hole around predators. Mantas flap when climbing and glide when descending; jellies pulse at their own rhythm and rest. `Swimmer.pursue()` steers a fish toward a point, for chase games or player control. The motion classes (`three-sealife/motion`) can drive your own models.
 
 ## License
 
