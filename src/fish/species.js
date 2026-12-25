@@ -149,4 +149,37 @@ export const FISH_SPECIES = {
         return withEye(col, p, vec2(0.37, 0.04), 0.04, vec3(0.2, 0.4, 0.45));
       }`,
   },
+  blacktipShark: {
+    // ツマグロ。尾をゆっくり大きく振って長く滑り、曲がるときは大きな弧を描く。止まらない。
+    // 体長 1 前後で使う想定。小魚より曲がるのが遅いので、追いかけっこの鬼に向く。
+    profile: {
+      style: 'caudal', cruise: 0.55, dart: 2.6, hover: 0.3, turnRate: 0.9, sharpTurnRate: 2.6, beat: 4.5, accel: 1.6, drag: 0.5, maxPitch: 0.35, bank: 0.8,
+      weights: { cruise: 1, hover: 0, dart: 0.05, turn: 0.12 },
+      durations: { cruise: [5, 12], hover: [1, 2], dart: [0.5, 1.0], turn: [0.8, 1.4] },
+    },
+    shape: {
+      height: [[0, 0.015], [0.06, 0.05], [0.25, 0.1], [0.45, 0.095], [0.7, 0.055], [0.9, 0.028], [1, 0.025]],
+      width: [[0, 0.02], [0.08, 0.06], [0.3, 0.085], [0.6, 0.06], [0.9, 0.025], [1, 0.02]],
+      center: [[0, -0.012], [0.25, 0], [1, 0.012]],
+      caudal: { length: 0.3, spread: 0.2, fork: 0.95, round: 0 },
+      dorsal: { from: 0.3, to: 0.48, height: [[0, 0.01], [0.35, 0.13], [0.7, 0.07], [1, 0.0]], sweep: 0.12 },
+      anal: { from: 0.76, to: 0.84, height: [[0, 0.01], [0.5, 0.035], [1, 0.0]], sweep: 0.05 },
+      pectoral: { at: 0.32, size: 0.2 },
+    },
+    glsl: /* glsl */ `
+      vec3 speciesColor(vec3 p, float fin) {
+        // 背は灰色がかった茶、腹は白。境目は横にまっすぐ。
+        vec3 back = vec3(0.42, 0.44, 0.45);
+        vec3 belly = vec3(0.93, 0.93, 0.9);
+        vec3 col = mix(belly, back, smoothstep(-0.03, 0.02, p.y));
+        // えらあな。目の後ろに細いすじが5本。
+        float gill = smoothstep(0.35, 0.0, abs(fract((p.z - 0.2) * 70.0) - 0.5)) * step(0.17, p.z) * step(p.z, 0.245) * step(abs(p.y), 0.045);
+        col *= 1.0 - gill * 0.35;
+        if (fin > 0.5) {
+          // ひれの先が黒い（ツマグロの名前のもと）。
+          col = mix(back, vec3(0.03), smoothstep(0.62, 0.8, vFinT));
+        }
+        return withEye(col, p, vec2(0.4, 0.015), 0.018, vec3(0.12, 0.12, 0.1));
+      }`,
+  },
 };

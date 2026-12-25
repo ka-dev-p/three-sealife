@@ -67,3 +67,14 @@ test('JellyField: 範囲の中を漂い、ときどき休む', () => {
   });
   assert.ok(rested);
 });
+
+test('FishGroup: ツマグロは範囲の中を泳ぎ、小魚より曲がるのが遅い', () => {
+  const bounds = new THREE.Box3(new THREE.Vector3(-6, 0, -2), new THREE.Vector3(6, 4, 2));
+  const shark = new FishGroup({ species: 'blacktipShark', count: 2, length: 1.4, bounds, seed: 5 });
+  step(shark, 30, () => {
+    for (const p of shark.positions()) assert.ok(bounds.containsPoint(p));
+  });
+  const s = shark.swimmers[0].profile;
+  const c = new FishGroup({ species: 'chromis', count: 1, length: 0.1, bounds, seed: 6 }).swimmers[0].profile;
+  assert.ok(s.sharpTurnRate < c.sharpTurnRate);
+});
